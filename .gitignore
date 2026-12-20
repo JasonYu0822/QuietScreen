@@ -1,0 +1,21 @@
+# Build and test output
+bin/
+obj/
+build/
+outputs/
+
+# Local tooling and diagnostics
+.vs/
+.vscode/
+TestResults/
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+*.user
+*.suo
+
+# Node / local tooling (if added later)
+node_modules/
+

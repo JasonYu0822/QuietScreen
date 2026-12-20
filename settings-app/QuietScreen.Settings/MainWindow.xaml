@@ -1,0 +1,220 @@
+<Window
+    x:Class="QuietScreenSettings.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:AnimatedVisuals="using:Microsoft.UI.Xaml.Controls.AnimatedVisuals"
+    Title="静屏设置">
+    <Grid
+        x:Name="RootGrid"
+        Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+        <Grid.Resources>
+            <Style
+                x:Key="CaptionButtonStyle"
+                TargetType="Button">
+                <Setter Property="Width" Value="46" />
+                <Setter Property="Height" Value="48" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="0" />
+                <Setter
+                    Property="Foreground"
+                    Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+            </Style>
+        </Grid.Resources>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid
+            Grid.Row="0"
+            Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button
+                x:Name="PaneToggleButton"
+                Width="36"
+                Height="36"
+                Margin="6,0"
+                Padding="0"
+                HorizontalContentAlignment="Center"
+                VerticalContentAlignment="Center"
+                VerticalAlignment="Center"
+                AutomationProperties.Name="收起侧边栏"
+                Background="Transparent"
+                BorderThickness="0"
+                Click="PaneToggleClick">
+                <Button.Resources>
+                    <SolidColorBrush
+                        x:Key="ButtonBackgroundPointerOver"
+                        Color="{ThemeResource SubtleFillColorSecondary}" />
+                    <SolidColorBrush
+                        x:Key="ButtonBackgroundPressed"
+                        Color="{ThemeResource SubtleFillColorTertiary}" />
+                </Button.Resources>
+                <AnimatedIcon
+                    x:Name="PaneToggleGlyph"
+                    Width="16"
+                    Height="16"
+                    AutomationProperties.AccessibilityView="Raw">
+                    <AnimatedIcon.Source>
+                        <AnimatedVisuals:AnimatedGlobalNavigationButtonVisualSource />
+                    </AnimatedIcon.Source>
+                    <AnimatedIcon.FallbackIconSource>
+                        <FontIconSource
+                            FontSize="16"
+                            Glyph="&#xE700;" />
+                    </AnimatedIcon.FallbackIconSource>
+                </AnimatedIcon>
+            </Button>
+
+            <Grid
+                x:Name="TitleBarDragRegion"
+                Grid.Column="1"
+                Padding="8,0,8,0"
+                Background="Transparent"
+                PointerPressed="TitleBarPointerPressed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Image
+                    Width="16"
+                    Height="16"
+                    VerticalAlignment="Center"
+                    Source="ms-appx:///Assets/AppIcon.png" />
+                <TextBlock
+                    Grid.Column="1"
+                    Margin="10,0,0,0"
+                    VerticalAlignment="Center"
+                    FontSize="13"
+                    FontWeight="SemiBold"
+                    Text="静屏" />
+            </Grid>
+
+            <StackPanel
+                Grid.Column="2"
+                Orientation="Horizontal">
+                <Button
+                    x:Name="MinimizeButton"
+                    AutomationProperties.Name="最小化"
+                    Click="MinimizeClick"
+                    Style="{StaticResource CaptionButtonStyle}">
+                    <Button.Resources>
+                        <SolidColorBrush
+                            x:Key="ButtonBackgroundPointerOver"
+                            Color="{ThemeResource SubtleFillColorSecondary}" />
+                        <SolidColorBrush
+                            x:Key="ButtonBackgroundPressed"
+                            Color="{ThemeResource SubtleFillColorTertiary}" />
+                    </Button.Resources>
+                    <FontIcon
+                        FontSize="10"
+                        Glyph="&#xE921;" />
+                </Button>
+                <Button
+                    x:Name="MaximizeButton"
+                    AutomationProperties.Name="最大化"
+                    Click="MaximizeClick"
+                    Style="{StaticResource CaptionButtonStyle}">
+                    <Button.Resources>
+                        <SolidColorBrush
+                            x:Key="ButtonBackgroundPointerOver"
+                            Color="{ThemeResource SubtleFillColorSecondary}" />
+                        <SolidColorBrush
+                            x:Key="ButtonBackgroundPressed"
+                            Color="{ThemeResource SubtleFillColorTertiary}" />
+                    </Button.Resources>
+                    <FontIcon
+                        x:Name="MaximizeGlyph"
+                        FontSize="10"
+                        Glyph="&#xE922;" />
+                </Button>
+                <Button
+                    x:Name="CloseButton"
+                    AutomationProperties.Name="关闭"
+                    Click="CloseClick"
+                    Style="{StaticResource CaptionButtonStyle}">
+                    <Button.Resources>
+                        <SolidColorBrush
+                            x:Key="ButtonBackgroundPointerOver"
+                            Color="{ThemeResource SystemFillColorCritical}" />
+                        <SolidColorBrush
+                            x:Key="ButtonBackgroundPressed"
+                            Color="{ThemeResource SystemFillColorCritical}" />
+                        <SolidColorBrush
+                            x:Key="ButtonForegroundPointerOver"
+                            Color="{ThemeResource TextOnAccentFillColorPrimary}" />
+                        <SolidColorBrush
+                            x:Key="ButtonForegroundPressed"
+                            Color="{ThemeResource TextOnAccentFillColorPrimary}" />
+                    </Button.Resources>
+                    <FontIcon
+                        FontSize="10"
+                        Glyph="&#xE8BB;" />
+                </Button>
+            </StackPanel>
+
+        </Grid>
+
+        <InfoBar
+            x:Name="GlobalInfoBar"
+            Grid.Row="1"
+            Margin="16,8,16,0"
+            IsClosable="True"
+            IsOpen="False"
+            Severity="Error" />
+
+        <NavigationView
+            x:Name="MainNavigation"
+            Grid.Row="2"
+            IsBackButtonVisible="Collapsed"
+            IsSettingsVisible="False"
+            IsPaneOpen="True"
+            IsPaneToggleButtonVisible="False"
+            ItemInvoked="NavigationItemInvoked"
+            OpenPaneLength="240"
+            PaneDisplayMode="Left">
+            <NavigationView.MenuItems>
+                <NavigationViewItem
+                    Content="屏幕保护"
+                    Tag="screensaver">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE7F4;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem
+                    Content="屏保库"
+                    Tag="library">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE8F1;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem
+                    Content="设置"
+                    Tag="behavior">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE713;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <Frame
+                x:Name="ContentFrame"
+                HorizontalAlignment="Stretch"
+                HorizontalContentAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                VerticalContentAlignment="Stretch" />
+        </NavigationView>
+    </Grid>
+</Window>

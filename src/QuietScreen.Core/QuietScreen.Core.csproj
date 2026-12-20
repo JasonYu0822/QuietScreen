@@ -1,0 +1,10 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>QuietScreen</RootNamespace>
+    <AssemblyName>QuietScreen.Core</AssemblyName>
+    <LangVersion>5</LangVersion>
+  </PropertyGroup>
+
+</Project>

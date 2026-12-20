@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://quiet-screen.local/schema/library.schema.json",
+  "title": "静屏场景库",
+  "description": "静屏场景库格式。未知字段会被保留；未知场景类型是有效数据，但不会被激活。",
+  "type": "object",
+  "required": [
+    "version",
+    "activeSceneId",
+    "scenes",
+    "behavior"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "activeSceneId": {
+      "type": "string",
+      "minLength": 1,
+      "description": "必须引用 scenes 中存在的场景。JSON Schema 无法表达跨数组引用，validate-library.ps1 会把不存在的引用报告为错误；引用未知类型的场景时报告警告，运行时回退到最近更新的已知场景。"
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/scene"
+      }
+    },
+    "behavior": {
+      "$ref": "#/$defs/behavior"
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "scene": {
+      "description": "已知类型严格校验其类型对象；未知类型只需具备公共字段，内容原样保留但不能被激活。",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/flipClockScene"
+        },
+        {
+          "$ref": "#/$defs/textScene"
+        },
+        {
+          "$ref": "#/$defs/unknownScene"
+        }
+      ]
+    },
+    "sceneBase": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "type",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": true
+    },
+    "flipClockScene": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sceneBase"
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "flipClock"
+          ],
+          "properties": {
+            "type": {
+              "const": "flipClock"
+            },
+            "flipClock": {
+              "$ref": "#/$defs/flipClock"
+            }
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "textScene": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sceneBase"
+        },
+        {
+          "type": "object",
+          "required": [
+            "type",
+            "text"
+          ],
+          "properties": {
+            "type": {
+              "const": "text"
+            },
+            "text": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "unknownScene": {
+      "description": "未知类型保留原样，且不会成为当前场景。",
+      "allOf": [
+        {
+          "$ref": "#/$defs/sceneBase"
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "not": {
+                "enum": [
+                  "flipClock",
+                  "text"
+                ]
+              }
+            }
+          },
+          "additionalProperties": true
+        }
+      ]
+    },
+    "flipClock": {
+      "type": "object",
+      "description": "字段均可省略；省略时运行时使用默认值。字段存在时必须为布尔值。",
+      "properties": {
+        "animateFlips": {
+          "type": "boolean"
+        },
+        "showMedia": {
+          "type": "boolean"
+        },
+        "dimAtNight": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
+    "text": {
+      "type": "object",
+      "description": "字段均可省略；字段存在时必须通过类型、长度和范围校验。",
+      "properties": {
+        "emoji": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "emojiScale": {
+          "type": "number",
+          "minimum": 0.65,
+          "maximum": 1.75
+        },
+        "titleScale": {
+          "type": "number",
+          "minimum": 0.65,
+          "maximum": 1.75
+        },
+        "descriptionScale": {
+          "type": "number",
+          "minimum": 0.65,
+          "maximum": 1.75
+        }
+      },
+      "additionalProperties": true
+    },
+    "behavior": {
+      "type": "object",
+      "description": "字段均可省略；字段存在时必须通过类型和范围校验。",
+      "properties": {
+        "idleEnabled": {
+          "type": "boolean"
+        },
+        "idleMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 720
+        },
+        "startAtLogin": {
+          "type": "boolean"
+        },
+        "showOnAllMonitors": {
+          "type": "boolean"
+        },
+        "monitorIds": {
+          "type": "array",
+          "description": "在“在所有显示器上显示屏保”关闭时使用的显示器标识；没有匹配项时回退到主屏。",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "colorMode": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "light",
+            "dark"
+          ]
+        },
+        "accentColor": {
+          "type": "string",
+          "description": "设置端深色界面的主题色；system 表示跟随系统，手动颜色为 #RRGGBB。",
+          "oneOf": [
+            {
+              "const": "system"
+            },
+            {
+              "type": "string",
+              "pattern": "^#[0-9A-Fa-f]{6}$"
+            }
+          ]
+        },
+        "openScreensaverShortcut": {
+          "type": "string",
+          "description": "键盘快捷键；空字符串表示未设置。合法值至少包含一个修饰键。"
+        },
+        "mouseCloseMode": {
+          "type": "string",
+          "enum": [
+            "move",
+            "button",
+            "click"
+          ]
+        },
+        "keyboardCloseMode": {
+          "type": "string",
+          "enum": [
+            "any",
+            "key"
+          ]
+        },
+        "keyboardCloseEnabled": {
+          "type": "boolean",
+          "description": "false 表示键盘输入不会关闭全屏；字段缺失时默认 true。"
+        },
+        "keyboardCloseKey": {
+          "type": "string",
+          "description": "受支持的单键（如 Escape、F1）或组合键（如 Ctrl+Shift+F1）。"
+        },
+        "dimEnabled": {
+          "type": "boolean"
+        },
+        "dimAfterMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

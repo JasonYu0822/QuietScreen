@@ -1,0 +1,878 @@
+<Page
+    x:Class="QuietScreenSettings.Views.Pages.BehaviorPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:views="using:QuietScreenSettings.Views"
+    Background="Transparent">
+    <Page.Resources>
+        <Style
+            x:Key="SettingRowStyle"
+            TargetType="Grid">
+            <Setter Property="MinHeight" Value="64" />
+            <Setter Property="Padding" Value="18,10" />
+        </Style>
+        <Style
+            x:Key="SettingLabelStyle"
+            TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style
+            x:Key="SectionTitleStyle"
+            TargetType="TextBlock">
+            <Setter Property="Margin" Value="4,0,0,0" />
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style
+            x:Key="GroupCardStyle"
+            TargetType="Border">
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style
+            x:Key="RowDropDownStyle"
+            TargetType="DropDownButton">
+            <Setter Property="MinWidth" Value="132" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+        </Style>
+        <Style
+            x:Key="ColorModeCardStyle"
+            TargetType="RadioButton">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Width" Value="100" />
+            <Setter Property="Height" Value="75" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="UseSystemFocusVisuals" Value="True" />
+            <Setter Property="FocusVisualMargin" Value="-2" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid
+                            Width="100"
+                            Height="75"
+                            Background="Transparent">
+                            <ContentPresenter
+                                x:Name="CardContent"
+                                Width="100"
+                                Height="75"
+                                Content="{TemplateBinding Content}" />
+                            <Border
+                                x:Name="CardOverlay"
+                                Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                CornerRadius="11"
+                                IsHitTestVisible="False"
+                                Opacity="0" />
+                            <Border
+                                x:Name="SelectionRing"
+                                BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+                                BorderThickness="2"
+                                CornerRadius="11"
+                                IsHitTestVisible="False"
+                                Visibility="Collapsed" />
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal" />
+                                    <VisualState x:Name="PointerOver">
+                                        <VisualState.Setters>
+                                            <Setter
+                                                Target="CardOverlay.Opacity"
+                                                Value="1" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Pressed">
+                                        <VisualState.Setters>
+                                            <Setter
+                                                Target="CardContent.Opacity"
+                                                Value="0.82" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Disabled">
+                                        <VisualState.Setters>
+                                            <Setter
+                                                Target="CardContent.Opacity"
+                                                Value="0.6" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                                <VisualStateGroup x:Name="CheckStates">
+                                    <VisualState x:Name="Checked">
+                                        <VisualState.Setters>
+                                            <Setter
+                                                Target="SelectionRing.Visibility"
+                                                Value="Visible" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Unchecked" />
+                                    <VisualState x:Name="Indeterminate" />
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="AccentSwatchItemStyle" TargetType="GridViewItem">
+            <Setter Property="MinWidth" Value="44" />
+            <Setter Property="MinHeight" Value="44" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Padding" Value="2" />
+        </Style>
+    </Page.Resources>
+
+    <Grid
+        x:Name="PageRoot"
+        Padding="24,20,0,0"
+        HorizontalAlignment="Stretch"
+        VerticalAlignment="Stretch">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock
+            Margin="4,0,0,16"
+            Style="{StaticResource TitleTextBlockStyle}"
+            Text="设置" />
+
+        <InfoBar
+            x:Name="PageInfoBar"
+            Grid.Row="1"
+            Margin="0,0,24,12"
+            IsClosable="True"
+            IsOpen="False"
+            Severity="Error" />
+
+        <ScrollViewer
+            Grid.Row="2"
+            HorizontalContentAlignment="Stretch"
+            HorizontalScrollBarVisibility="Disabled"
+            HorizontalScrollMode="Disabled"
+            VerticalScrollBarVisibility="Auto">
+            <StackPanel
+                Margin="0,0,24,24"
+                HorizontalAlignment="Stretch"
+                Spacing="28">
+                <StackPanel Spacing="10">
+                    <TextBlock
+                        Style="{StaticResource SectionTitleStyle}"
+                        Text="外观" />
+                    <Border Style="{StaticResource GroupCardStyle}">
+                        <Grid Style="{StaticResource SettingRowStyle}" ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal"
+                                Spacing="10">
+                                <FontIcon
+                                    FontSize="16"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Glyph="&#xE7A1;" />
+                                <TextBlock
+                                    Style="{StaticResource SettingLabelStyle}"
+                                    Text="颜色模式" />
+                            </StackPanel>
+                            <Viewbox
+                                Grid.Column="1"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                StretchDirection="DownOnly">
+                                <StackPanel Orientation="Horizontal" Spacing="20">
+                                    <RadioButton
+                                        x:Name="ColorModeAutoButton"
+                                        Style="{StaticResource ColorModeCardStyle}"
+                                        GroupName="ColorModeGroup"
+                                        Tag="auto"
+                                        AutomationProperties.Name="跟随系统"
+                                        Checked="ColorModeOptionChecked">
+                                        <views:ColorModePreview
+                                            x:Name="ColorModeAutoPreview"
+                                            Mode="auto" />
+                                    </RadioButton>
+                                    <RadioButton
+                                        x:Name="ColorModeLightButton"
+                                        Style="{StaticResource ColorModeCardStyle}"
+                                        GroupName="ColorModeGroup"
+                                        Tag="light"
+                                        AutomationProperties.Name="浅色"
+                                        Checked="ColorModeOptionChecked">
+                                        <views:ColorModePreview
+                                            x:Name="ColorModeLightPreview"
+                                            Mode="light" />
+                                    </RadioButton>
+                                    <RadioButton
+                                        x:Name="ColorModeDarkButton"
+                                        Style="{StaticResource ColorModeCardStyle}"
+                                        GroupName="ColorModeGroup"
+                                        Tag="dark"
+                                        AutomationProperties.Name="深色"
+                                        Checked="ColorModeOptionChecked">
+                                        <views:ColorModePreview
+                                            x:Name="ColorModeDarkPreview"
+                                            Mode="dark" />
+                                    </RadioButton>
+                                </StackPanel>
+                            </Viewbox>
+                        </Grid>
+                    </Border>
+                    <Expander
+                        x:Name="AccentColorExpander"
+                        MinHeight="64"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        AutomationProperties.Name="主题色">
+                        <Expander.Header>
+                            <Grid Margin="2,0,10,0" ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <FontIcon
+                                        FontSize="16"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Glyph="&#xE790;" />
+                                    <TextBlock
+                                        Style="{StaticResource SettingLabelStyle}"
+                                        Text="主题色" />
+                                </StackPanel>
+                                <StackPanel
+                                    Grid.Column="1"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center"
+                                    Spacing="8">
+                                    <Border
+                                        x:Name="AccentColorSwatch"
+                                        Width="16"
+                                        Height="16"
+                                        VerticalAlignment="Center"
+                                        BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="4" />
+                                    <TextBlock
+                                        x:Name="AccentColorText"
+                                        VerticalAlignment="Center"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                </StackPanel>
+                            </Grid>
+                        </Expander.Header>
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <RadioButton
+                                    x:Name="FollowSystemAccentButton"
+                                    GroupName="AccentModeGroup"
+                                    MinWidth="0"
+                                    Checked="FollowSystemAccentChecked"
+                                    Content="跟随系统颜色" />
+                                <RadioButton
+                                    x:Name="ManualAccentButton"
+                                    GroupName="AccentModeGroup"
+                                    MinWidth="0"
+                                    Checked="ManualAccentChecked"
+                                    Content="手动" />
+                            </StackPanel>
+                            <StackPanel
+                                x:Name="AccentPalettePanel"
+                                Spacing="16"
+                                Visibility="Collapsed">
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="最近使用的颜色" />
+                                    <GridView
+                                        x:Name="AccentHistoryGrid"
+                                        HorizontalAlignment="Stretch"
+                                        SelectionChanged="AccentSwatchSelectionChanged"
+                                        ItemContainerStyle="{StaticResource AccentSwatchItemStyle}"
+                                        SelectionMode="Single"
+                                        ScrollViewer.HorizontalScrollMode="Disabled"
+                                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                        ScrollViewer.VerticalScrollMode="Disabled"
+                                        ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                                        <GridView.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <ItemsWrapGrid
+                                                    Orientation="Horizontal"
+                                                    ItemWidth="44"
+                                                    ItemHeight="44"
+                                                    MaximumRowsOrColumns="-1" />
+                                            </ItemsPanelTemplate>
+                                        </GridView.ItemsPanel>
+                                    </GridView>
+                                </StackPanel>
+                                <StackPanel Spacing="6">
+                                    <TextBlock Text="Windows 颜色" />
+                                    <GridView
+                                        x:Name="AccentPresetGrid"
+                                        HorizontalAlignment="Stretch"
+                                        SelectionChanged="AccentSwatchSelectionChanged"
+                                        ItemContainerStyle="{StaticResource AccentSwatchItemStyle}"
+                                        SelectionMode="Single"
+                                        ScrollViewer.HorizontalScrollMode="Disabled"
+                                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                        ScrollViewer.VerticalScrollMode="Disabled"
+                                        ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                                        <GridView.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <ItemsWrapGrid
+                                                    Orientation="Horizontal"
+                                                    ItemWidth="44"
+                                                    ItemHeight="44"
+                                                    MaximumRowsOrColumns="-1" />
+                                            </ItemsPanelTemplate>
+                                        </GridView.ItemsPanel>
+                                    </GridView>
+                                </StackPanel>
+                                <Grid Style="{StaticResource SettingRowStyle}" Padding="0" MinHeight="36">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Style="{StaticResource SettingLabelStyle}" Text="自定义颜色" />
+                                    <Button Grid.Column="1" Content="选择颜色" Click="ChooseAccentColorClick" />
+                                </Grid>
+                            </StackPanel>
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+
+                <StackPanel Spacing="10">
+                    <TextBlock
+                        Style="{StaticResource SectionTitleStyle}"
+                        Text="启动" />
+                    <Border Style="{StaticResource GroupCardStyle}">
+                        <StackPanel>
+                            <Grid Style="{StaticResource SettingRowStyle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel
+                                    Orientation="Horizontal"
+                                    Spacing="10">
+                                    <FontIcon
+                                        FontSize="16"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Glyph="&#xE7F4;" />
+                                    <TextBlock
+                                        Style="{StaticResource SettingLabelStyle}"
+                                        Text="空闲自动全屏" />
+                                </StackPanel>
+                                <ToggleSwitch
+                                    x:Name="IdleEnabledToggle"
+                                    Grid.Column="1"
+                                    MinWidth="48"
+                                    VerticalAlignment="Center"
+                                    OffContent=""
+                                    OnContent=""
+                                    Toggled="IdleEnabledToggled" />
+                            </Grid>
+
+                            <Border
+                                Height="1"
+                                Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                            <Grid Style="{StaticResource SettingRowStyle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel
+                                    Orientation="Horizontal"
+                                    Spacing="10">
+                                    <FontIcon
+                                        FontSize="16"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Glyph="&#xE823;" />
+                                    <TextBlock
+                                        Style="{StaticResource SettingLabelStyle}"
+                                        Text="空闲分钟数" />
+                                </StackPanel>
+                                <NumberBox
+                                    x:Name="IdleMinutesBox"
+                                    Grid.Column="1"
+                                    MinWidth="132"
+                                    VerticalAlignment="Center"
+                                    LargeChange="10"
+                                    Maximum="720"
+                                    Minimum="1"
+                                    SmallChange="1"
+                                    SpinButtonPlacementMode="Compact"
+                                    ValidationMode="InvalidInputOverwritten"
+                                    ValueChanged="IdleMinutesValueChanged"
+                                    Value="10" />
+                            </Grid>
+
+                            <Border
+                                Height="1"
+                                Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                            <Grid Style="{StaticResource SettingRowStyle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel
+                                    Orientation="Horizontal"
+                                    Spacing="10">
+                                    <FontIcon
+                                        FontSize="16"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Glyph="&#xE7E8;" />
+                                    <TextBlock
+                                        Style="{StaticResource SettingLabelStyle}"
+                                        Text="登录时启动" />
+                                </StackPanel>
+                                <ToggleSwitch
+                                    x:Name="StartAtLoginToggle"
+                                    Grid.Column="1"
+                                    MinWidth="48"
+                                    VerticalAlignment="Center"
+                                    OffContent=""
+                                    OnContent=""
+                                    Toggled="StartAtLoginToggled" />
+                            </Grid>
+
+                            <Border
+                                Height="1"
+                                Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                            <Grid Style="{StaticResource SettingRowStyle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel
+                                    Orientation="Horizontal"
+                                    Spacing="10">
+                                    <FontIcon
+                                        FontSize="16"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Glyph="&#xE770;" />
+                                    <TextBlock
+                                        Style="{StaticResource SettingLabelStyle}"
+                                        Text="在所有显示器上显示屏保" />
+                                </StackPanel>
+                                <ToggleSwitch
+                                    x:Name="AllMonitorsToggle"
+                                    Grid.Column="1"
+                                    MinWidth="48"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="在所有显示器上显示屏保"
+                                    OffContent=""
+                                    OnContent=""
+                                    Toggled="AllMonitorsToggled" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                    <Expander
+                        x:Name="MonitorSelectionExpander"
+                        MinHeight="64"
+                        Padding="16,8,16,12"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        AutomationProperties.Name="显示屏保的显示器"
+                        Expanding="MonitorSelectionExpanderExpanding"
+                        Visibility="Collapsed">
+                        <Expander.Header>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <FontIcon
+                                    FontSize="16"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Glyph="&#xE770;" />
+                                <TextBlock
+                                    Style="{StaticResource SettingLabelStyle}"
+                                    Text="显示屏保的显示器" />
+                            </StackPanel>
+                        </Expander.Header>
+                        <StackPanel Spacing="8">
+                            <StackPanel
+                                x:Name="MonitorCheckList"
+                                Spacing="2" />
+                            <StackPanel
+                                HorizontalAlignment="Right"
+                                Orientation="Horizontal"
+                                Spacing="8">
+                                <Button
+                                    Width="32"
+                                    Height="32"
+                                    Padding="0"
+                                    AutomationProperties.Name="刷新显示器"
+                                    Click="RefreshMonitorsClick">
+                                    <FontIcon
+                                        FontSize="14"
+                                        Glyph="&#xE72C;" />
+                                </Button>
+                                <Button
+                                    x:Name="SaveMonitorsButton"
+                                    Height="32"
+                                    Padding="16,0"
+                                    Click="SaveMonitorsClick"
+                                    Content="保存"
+                                    IsEnabled="False"
+                                    Style="{StaticResource AccentButtonStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+
+                <StackPanel Spacing="10">
+                    <TextBlock
+                        Style="{StaticResource SectionTitleStyle}"
+                        Text="快捷键" />
+                    <Border Style="{StaticResource GroupCardStyle}">
+                        <Grid
+                            Padding="18,12"
+                            ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel
+                                Orientation="Horizontal"
+                                Spacing="10">
+                                <FontIcon
+                                    FontSize="16"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Glyph="&#xE765;" />
+                                <TextBlock
+                                    Style="{StaticResource SettingLabelStyle}"
+                                    Text="打开屏保快捷键" />
+                            </StackPanel>
+                            <TextBox
+                                x:Name="OpenShortcutBox"
+                                Grid.Column="1"
+                                MinWidth="210"
+                                VerticalAlignment="Center"
+                                AutomationProperties.Name="打开屏保快捷键"
+                                IsReadOnly="True"
+                                IsSpellCheckEnabled="False"
+                                LosingFocus="ShortcutBoxLosingFocus"
+                                PlaceholderText="未设置"
+                                PreviewKeyDown="ShortcutBoxPreviewKeyDown" />
+                            <StackPanel
+                                Grid.Column="2"
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal"
+                                Spacing="4">
+                                <Button
+                                    x:Name="CaptureOpenShortcutButton"
+                                    Padding="12,6"
+                                    AutomationProperties.Name="录入打开屏保快捷键"
+                                    Click="CaptureOpenShortcutClick"
+                                    Content="录入" />
+                                <Button
+                                    x:Name="ClearOpenShortcutButton"
+                                    Width="32"
+                                    Height="32"
+                                    Padding="0"
+                                    AutomationProperties.Name="清除打开屏保快捷键"
+                                    Click="ClearOpenShortcutClick">
+                                    <FontIcon
+                                        FontSize="12"
+                                        Glyph="&#xE74D;" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Spacing="10">
+                    <TextBlock
+                        Style="{StaticResource SectionTitleStyle}"
+                        Text="关闭方式" />
+                    <Border Style="{StaticResource GroupCardStyle}">
+                        <Grid Style="{StaticResource SettingRowStyle}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel
+                                VerticalAlignment="Center"
+                                Orientation="Horizontal"
+                                Spacing="10">
+                                <FontIcon
+                                    FontSize="16"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Glyph="&#xE7C9;" />
+                                <TextBlock
+                                    Style="{StaticResource SettingLabelStyle}"
+                                    Text="鼠标" />
+                            </StackPanel>
+                            <ComboBox
+                                x:Name="MouseCloseModes"
+                                Grid.Column="1"
+                                MinWidth="180"
+                                VerticalAlignment="Center"
+                                AutomationProperties.Name="鼠标关闭方式"
+                                SelectionChanged="MouseCloseModesSelectionChanged">
+                                <ComboBoxItem Content="移动即关闭" />
+                                <ComboBoxItem Content="点击关闭按钮" />
+                                <ComboBoxItem Content="任意点击关闭" />
+                            </ComboBox>
+                        </Grid>
+                    </Border>
+                    <Expander
+                        x:Name="KeyboardModeExpander"
+                        MinHeight="64"
+                        Padding="16,4,16,12"
+                        HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Stretch"
+                        AutomationProperties.Name="键盘关闭方式"
+                        Collapsed="KeyboardModeExpanderCollapsed">
+                        <Expander.Header>
+                            <Grid ColumnSpacing="12" Margin="0,0,16,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <FontIcon
+                                        FontSize="16"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Glyph="&#xE765;" />
+                                    <TextBlock
+                                        Style="{StaticResource SettingLabelStyle}"
+                                        Text="键盘" />
+                                </StackPanel>
+                                <TextBlock
+                                    x:Name="KeyboardCloseModeText"
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Text="任意按键" />
+                                <ToggleSwitch
+                                    x:Name="KeyboardCloseEnabledToggle"
+                                    Grid.Column="2"
+                                    MinWidth="48"
+                                    Margin="12,0,0,0"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="键盘可关闭屏保"
+                                    OffContent=""
+                                    OnContent=""
+                                    Toggled="KeyboardCloseEnabledToggled" />
+                            </Grid>
+                        </Expander.Header>
+                        <StackPanel
+                            x:Name="KeyboardOptionsPanel"
+                            Spacing="4">
+                            <RadioButton
+                                x:Name="KeyboardAnyKeyItem"
+                                Checked="KeyboardCloseModeOptionChecked"
+                                Content="任意按键"
+                                GroupName="KeyboardCloseModeGroup" />
+                            <RadioButton
+                                x:Name="KeyboardSpecificKeyItem"
+                                Checked="KeyboardCloseModeOptionChecked"
+                                Content="快捷键关闭"
+                                GroupName="KeyboardCloseModeGroup" />
+                            <Grid
+                                x:Name="KeyboardKeyRow"
+                                Margin="26,0,0,0"
+                                ColumnSpacing="8"
+                                HorizontalAlignment="Left"
+                                Visibility="Collapsed">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox
+                                    x:Name="KeyboardCloseKeyBox"
+                                    MinWidth="150"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="关闭屏保快捷键"
+                                    IsReadOnly="True"
+                                    IsSpellCheckEnabled="False"
+                                    LosingFocus="ShortcutBoxLosingFocus"
+                                    PlaceholderText="未设置"
+                                    PreviewKeyDown="ShortcutBoxPreviewKeyDown" />
+                                <Button
+                                    x:Name="CaptureCloseShortcutButton"
+                                    Grid.Column="1"
+                                    Padding="12,6"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="录入关闭屏保快捷键"
+                                    Click="CaptureCloseShortcutClick"
+                                    Content="录入" />
+                            </Grid>
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+
+                <StackPanel Spacing="10">
+                    <TextBlock
+                        Style="{StaticResource SectionTitleStyle}"
+                        Text="屏幕变暗" />
+                    <Border Style="{StaticResource GroupCardStyle}">
+                        <StackPanel>
+                            <Grid Style="{StaticResource SettingRowStyle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel
+                                    Orientation="Horizontal"
+                                    Spacing="10">
+                                    <FontIcon
+                                        FontSize="16"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Glyph="&#xE706;" />
+                                    <TextBlock
+                                        Style="{StaticResource SettingLabelStyle}"
+                                        Text="启用变暗" />
+                                </StackPanel>
+                                <ToggleSwitch
+                                    x:Name="DimEnabledToggle"
+                                    Grid.Column="1"
+                                    MinWidth="48"
+                                    VerticalAlignment="Center"
+                                    OffContent=""
+                                    OnContent=""
+                                    Toggled="DimEnabledToggled" />
+                            </Grid>
+
+                            <Border
+                                Height="1"
+                                Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                            <Grid Style="{StaticResource SettingRowStyle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel
+                                    Orientation="Horizontal"
+                                    Spacing="10">
+                                    <FontIcon
+                                        FontSize="16"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Glyph="&#xE823;" />
+                                    <TextBlock
+                                        Style="{StaticResource SettingLabelStyle}"
+                                        Text="变暗时间" />
+                                </StackPanel>
+                                <StackPanel
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Orientation="Horizontal"
+                                    Spacing="8">
+                                    <NumberBox
+                                        x:Name="DimMinutesBox"
+                                        MinWidth="112"
+                                        LargeChange="10"
+                                        Maximum="120"
+                                        Minimum="1"
+                                        SmallChange="1"
+                                        SpinButtonPlacementMode="Compact"
+                                        ValidationMode="InvalidInputOverwritten"
+                                        ValueChanged="DimMinutesValueChanged"
+                                        Value="10" />
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        FontSize="12"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Text="分钟" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel
+                    x:Name="SystemTurnOffPanel"
+                    Spacing="10">
+                    <TextBlock
+                        Style="{StaticResource SectionTitleStyle}"
+                        Text="系统息屏" />
+                    <Border Style="{StaticResource GroupCardStyle}">
+                        <StackPanel>
+                            <Grid Style="{StaticResource SettingRowStyle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel
+                                    Orientation="Horizontal"
+                                    Spacing="10">
+                                    <FontIcon
+                                        FontSize="16"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Glyph="&#xE7E8;" />
+                                    <TextBlock
+                                        Style="{StaticResource SettingLabelStyle}"
+                                        Text="接通电源时" />
+                                </StackPanel>
+                                <DropDownButton
+                                    x:Name="SystemTurnOffAcButton"
+                                    Grid.Column="1"
+                                    Style="{StaticResource RowDropDownStyle}"
+                                    AutomationProperties.Name="接通电源时的系统息屏时间">
+                                    <TextBlock
+                                        x:Name="SystemTurnOffAcText"
+                                        Text="从不" />
+                                    <DropDownButton.Flyout>
+                                        <MenuFlyout
+                                            x:Name="SystemTurnOffAcFlyout"
+                                            Placement="Bottom" />
+                                    </DropDownButton.Flyout>
+                                </DropDownButton>
+                            </Grid>
+
+                            <Border
+                                x:Name="SystemTurnOffDcSeparator"
+                                Height="1"
+                                Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+
+                            <Grid
+                                x:Name="SystemTurnOffDcRow"
+                                Style="{StaticResource SettingRowStyle}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel
+                                    Orientation="Horizontal"
+                                    Spacing="10">
+                                    <FontIcon
+                                        FontSize="16"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Glyph="&#xE83F;" />
+                                    <TextBlock
+                                        Style="{StaticResource SettingLabelStyle}"
+                                        Text="使用电池时" />
+                                </StackPanel>
+                                <DropDownButton
+                                    x:Name="SystemTurnOffDcButton"
+                                    Grid.Column="1"
+                                    Style="{StaticResource RowDropDownStyle}"
+                                    AutomationProperties.Name="使用电池时的系统息屏时间">
+                                    <TextBlock
+                                        x:Name="SystemTurnOffDcText"
+                                        Text="从不" />
+                                    <DropDownButton.Flyout>
+                                        <MenuFlyout
+                                            x:Name="SystemTurnOffDcFlyout"
+                                            Placement="Bottom" />
+                                    </DropDownButton.Flyout>
+                                </DropDownButton>
+                            </Grid>
+
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>
